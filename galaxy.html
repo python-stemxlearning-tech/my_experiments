@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Galaxy Explorer for Kids 🌌</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --space: #03010a;
+      --deep: #080320;
+      --nebula-purple: #7b2fff;
+      --nebula-pink: #ff2d9b;
+      --nebula-blue: #00d4ff;
+      --nebula-orange: #ff8c42;
+      --nebula-yellow: #ffe566;
+      --star-white: #f0f0ff;
+      --card-bg: rgba(255,255,255,0.04);
+      --card-border: rgba(255,255,255,0.1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--space);
+      color: var(--star-white);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      width: 20px; height: 20px;
+      border: 2px solid var(--nebula-blue);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, border-color 0.3s;
+    }
+    .cursor-dot {
+      width: 6px; height: 6px;
+      background: var(--nebula-yellow);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Starfield canvas */
+    #starfield {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+    }
+
+    /* All content above canvas */
+    .content { position: relative; z-index: 1; }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(0,212,255,0.12);
+      border: 1px solid var(--nebula-blue);
+      color: var(--nebula-blue);
+      font-family: 'Orbitron', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      padding: 6px 18px;
+      border-radius: 100px;
+      margin-bottom: 28px;
+      animation: fadeDown 0.8s ease both;
+    }
+
+    .hero h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(2.8rem, 8vw, 6rem);
+      font-weight: 900;
+      line-height: 1.05;
+      margin-bottom: 20px;
+      animation: fadeDown 1s ease 0.1s both;
+    }
+
+    .hero h1 span.glow-purple { color: var(--nebula-purple); text-shadow: 0 0 40px var(--nebula-purple); }
+    .hero h1 span.glow-blue { color: var(--nebula-blue); text-shadow: 0 0 40px var(--nebula-blue); }
+
+    .hero p {
+      font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+      color: rgba(240,240,255,0.7);
+      max-width: 600px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+      font-weight: 600;
+      animation: fadeDown 1s ease 0.2s both;
+    }
+
+    .hero-rocket {
+      font-size: 4rem;
+      animation: float 3s ease-in-out infinite, fadeDown 1s ease 0.3s both;
+    }
+
+    /* Scroll cue */
+    .scroll-cue {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.4);
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    .scroll-cue::after {
+      content: '▼';
+      font-size: 1.2rem;
+    }
+
+    /* ===== WHAT IS A GALAXY ===== */
+    .section {
+      padding: 80px 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 4px;
+      color: var(--nebula-pink);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(1.6rem, 4vw, 2.8rem);
+      font-weight: 700;
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+
+    .section-body {
+      font-size: 1.15rem;
+      color: rgba(240,240,255,0.75);
+      line-height: 1.85;
+      max-width: 700px;
+      font-weight: 600;
+    }
+
+    .fun-fact-box {
+      background: rgba(255,229,102,0.07);
+      border: 1px solid rgba(255,229,102,0.25);
+      border-left: 4px solid var(--nebula-yellow);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-top: 28px;
+      font-size: 1.05rem;
+      color: var(--nebula-yellow);
+      font-weight: 700;
+      max-width: 680px;
+    }
+
+    .fun-fact-box span { font-size: 1.4rem; margin-right: 10px; }
+
+    /* ===== GALAXY TYPES CARDS ===== */
+    .types-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 48px;
+    }
+
+    .galaxy-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 32px 28px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .galaxy-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .galaxy-card:hover { transform: translateY(-8px) scale(1.02); }
+    .galaxy-card:hover::before { opacity: 1; }
+
+    .card-spiral::before { background: radial-gradient(circle at 50% 0%, rgba(123,47,255,0.18), transparent 70%); }
+    .card-spiral:hover { border-color: var(--nebula-purple); box-shadow: 0 20px 60px rgba(123,47,255,0.25); }
+
+    .card-elliptical::before { background: radial-gradient(circle at 50% 0%, rgba(255,140,66,0.18), transparent 70%); }
+    .card-elliptical:hover { border-color: var(--nebula-orange); box-shadow: 0 20px 60px rgba(255,140,66,0.25); }
+
+    .card-irregular::before { background: radial-gradient(circle at 50% 0%, rgba(255,45,155,0.18), transparent 70%); }
+    .card-irregular:hover { border-color: var(--nebula-pink); box-shadow: 0 20px 60px rgba(255,45,155,0.25); }
+
+    .card-lenticular::before { background: radial-gradient(circle at 50% 0%, rgba(0,212,255,0.18), transparent 70%); }
+    .card-lenticular:hover { border-color: var(--nebula-blue); box-shadow: 0 20px 60px rgba(0,212,255,0.25); }
+
+    .card-icon { font-size: 3.5rem; margin-bottom: 18px; display: block; }
+
+    .card-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .card-desc {
+      font-size: 0.98rem;
+      color: rgba(240,240,255,0.65);
+      line-height: 1.7;
+      font-weight: 600;
+    }
+
+    .card-tag {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 4px 14px;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: 'Orbitron', monospace;
+      letter-spacing: 1px;
+    }
+
+    .card-spiral .card-tag { background: rgba(123,47,255,0.2); color: var(--nebula-purple); }
+    .card-elliptical .card-tag { background: rgba(255,140,66,0.2); color: var(--nebula-orange); }
+    .card-irregular .card-tag { background: rgba(255,45,155,0.2); color: var(--nebula-pink); }
+    .card-lenticular .card-tag { background: rgba(0,212,255,0.2); color: var(--nebula-blue); }
+
+    /* ===== OUR GALAXY ===== */
+    .milky-way-section {
+      background: linear-gradient(135deg, rgba(123,47,255,0.08), rgba(0,212,255,0.06));
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 32px;
+      padding: 60px 48px;
+      margin: 40px 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .milky-way-section::after {
+      content: '🌌';
+      position: absolute;
+      right: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12rem;
+      opacity: 0.07;
+      pointer-events: none;
+    }
+
+    .milky-way-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 36px;
+    }
+
+    .stat-chip {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 18px 24px;
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .stat-number {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--nebula-yellow);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: rgba(240,240,255,0.55);
+      font-weight: 700;
+    }
+
+    /* ===== FAMOUS GALAXIES ===== */
+    .famous-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-top: 40px;
+    }
+
+    .famous-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 24px 28px;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .famous-item:hover { border-color: rgba(255,255,255,0.2); transform: translateX(8px); }
+
+    .famous-emoji { font-size: 2.8rem; flex-shrink: 0; }
+
+    .famous-content h3 {
+      font-family: 'Orbitron', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--nebula-blue);
+    }
+
+    .famous-content p {
+      font-size: 0.95rem;
+      color: rgba(240,240,255,0.65);
+      line-height: 1.7;
+      font-weight: 600;
+    }
+
+    /* ===== QUIZ ===== */
+    .quiz-section {
+      background: linear-gradient(135deg, rgba(255,45,155,0.07), rgba(123,47,255,0.07));
+      border: 1px solid rgba(255,45,155,0.15);
+      border-radius: 32px;
+      padding: 60px 48px;
+      margin: 40px 0;
+      text-align: center;
+    }
+
+    .quiz-question {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      font-weight: 700;
+      margin-bottom: 32px;
+      line-height: 1.4;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      max-width: 700px;
+      margin: 0 auto 28px;
+    }
+
+    .quiz-btn {
+      background: rgba(255,255,255,0.05);
+      border: 2px solid rgba(255,255,255,0.12);
+      color: var(--star-white);
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 16px 20px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quiz-btn:hover { border-color: var(--nebula-blue); background: rgba(0,212,255,0.08); transform: scale(1.03); }
+    .quiz-btn.correct { border-color: #00ff88; background: rgba(0,255,136,0.1); color: #00ff88; }
+    .quiz-btn.wrong { border-color: var(--nebula-pink); background: rgba(255,45,155,0.1); color: var(--nebula-pink); }
+
+    .quiz-feedback {
+      font-size: 1.2rem;
+      font-weight: 800;
+      min-height: 36px;
+      transition: all 0.3s;
+    }
+
+    .quiz-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-counter {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .next-btn {
+      background: var(--nebula-purple);
+      border: none;
+      color: white;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 12px 28px;
+      border-radius: 100px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+      display: none;
+    }
+
+    .next-btn:hover { background: #9b5fff; transform: scale(1.05); }
+    .next-btn.visible { display: inline-block; }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      text-align: center;
+      padding: 60px 20px 40px;
+      color: rgba(255,255,255,0.25);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .footer span { color: var(--nebula-purple); }
+
+    /* ===== DIVIDER ===== */
+    .divider {
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--nebula-purple), var(--nebula-blue));
+      border-radius: 10px;
+      margin: 16px 0 28px;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-16px); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(8px); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .milky-way-section, .quiz-section { padding: 36px 24px; }
+      .milky-way-section::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<div class="content">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">🚀 SPACE EXPLORER ACADEMY</div>
+    <h1>
+      Discover<br/>
+      <span class="glow-purple">Galaxies</span>
+      <span class="glow-blue"> ✦</span>
+    </h1>
+    <p>Blast off on a journey through the universe and explore the most amazing star cities in space!</p>
+    <div class="hero-rocket">🛸</div>
+    <div class="scroll-cue">SCROLL TO EXPLORE</div>
+  </section>
+
+  <!-- WHAT IS A GALAXY -->
+  <section class="section reveal">
+    <div class="section-label">LESSON 01</div>
+    <h2 class="section-title">What is a Galaxy? 🌟</h2>
+    <div class="divider"></div>
+    <p class="section-body">
+      A galaxy is like a giant city made of stars! Just like a city has millions of people, buildings, and roads — a galaxy has billions of stars, planets, dust clouds, and mysterious dark matter, all held together by gravity.
+      <br/><br/>
+      Our universe is home to over <strong style="color:var(--nebula-yellow)">2 trillion galaxies</strong> — that's 2,000,000,000,000! Each one is its own incredible world, floating through the vast ocean of space.
+    </p>
+    <div class="fun-fact-box">
+      <span>💡</span> Fun Fact: If our galaxy, the Milky Way, were the size of a football field, our Solar System would be smaller than a single grain of sand!
+    </div>
+  </section>
+
+  <!-- GALAXY TYPES -->
+  <section class="section reveal">
+    <div class="section-label">LESSON 02</div>
+    <h2 class="section-title">Types of Galaxies 🔭</h2>
+    <div class="divider"></div>
+    <p class="section-body">Not all galaxies look the same! Scientists have discovered 4 main shapes. Each type tells a different story about how it formed billions of years ago.</p>
+
+    <div class="types-grid">
+      <div class="galaxy-card card-spiral">
+        <span class="card-icon">🌀</span>
+        <div class="card-title">Spiral Galaxy</div>
+        <p class="card-desc">The most beautiful! These look like spinning pinwheels with long curving arms wrapping around a bright center. Our own Milky Way is a spiral galaxy!</p>
+        <span class="card-tag">MOST COMMON</span>
+      </div>
+
+      <div class="galaxy-card card-elliptical">
+        <span class="card-icon">🥚</span>
+        <div class="card-title">Elliptical Galaxy</div>
+        <p class="card-desc">These look like giant glowing eggs or balls. They contain mostly old, red stars and very little gas or dust. Some are the largest galaxies in the universe!</p>
+        <span class="card-tag">LARGEST TYPE</span>
+      </div>
+
+      <div class="galaxy-card card-irregular">
+        <span class="card-icon">💥</span>
+        <div class="card-title">Irregular Galaxy</div>
+        <p class="card-desc">These have no regular shape at all — they look like cosmic explosions! They're usually smaller and form when two galaxies crash into each other.</p>
+        <span class="card-tag">NO FIXED SHAPE</span>
+      </div>
+
+      <div class="galaxy-card card-lenticular">
+        <span class="card-icon">🪐</span>
+        <div class="card-title">Lenticular Galaxy</div>
+        <p class="card-desc">A mix between spiral and elliptical! They have a flat disk like spiral galaxies, but without the spiral arms. Think of them as a "retired" spiral galaxy.</p>
+        <span class="card-tag">HYBRID TYPE</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUR GALAXY -->
+  <section class="section reveal">
+    <div class="section-label">LESSON 03</div>
+    <h2 class="section-title">Our Home: The Milky Way 🌌</h2>
+    <div class="divider"></div>
+
+    <div class="milky-way-section">
+      <p class="section-body">
+        The Milky Way is our home galaxy — and it's absolutely enormous! On a very dark night, you can see a faint, cloudy band of light stretched across the sky. That's actually the edge of our galaxy, viewed from the inside!
+        <br/><br/>
+        We live in one of the spiral arms, about halfway from the center. It takes our Solar System <strong style="color:var(--nebula-yellow)">225 million years</strong> just to travel once around the Milky Way!
+      </p>
+
+      <div class="milky-way-stats">
+        <div class="stat-chip">
+          <span class="stat-number">200B+</span>
+          <span class="stat-label">Stars in the Milky Way</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-number">100,000</span>
+          <span class="stat-label">Light-years wide</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-number">13.6B</span>
+          <span class="stat-label">Years old</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-number">4M☀️</span>
+          <span class="stat-label">Black hole at center</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAMOUS GALAXIES -->
+  <section class="section reveal">
+    <div class="section-label">LESSON 04</div>
+    <h2 class="section-title">Famous Galaxies in Space ⭐</h2>
+    <div class="divider"></div>
+    <p class="section-body">The universe is full of incredible galaxies that scientists have discovered and named. Here are some of the most famous ones!</p>
+
+    <div class="famous-list">
+      <div class="famous-item">
+        <div class="famous-emoji">🌀</div>
+        <div class="famous-content">
+          <h3>Andromeda Galaxy (M31)</h3>
+          <p>Our nearest large neighbor! It's 2.5 million light-years away but you can actually spot it with your naked eye on a clear night. Fun twist: it's heading toward us and will collide with the Milky Way in about 4.5 billion years! 😱</p>
+        </div>
+      </div>
+
+      <div class="famous-item">
+        <div class="famous-emoji">💫</div>
+        <div class="famous-content">
+          <h3>Whirlpool Galaxy (M51)</h3>
+          <p>One of the most beautiful galaxies ever photographed! It's a classic spiral galaxy that appears to be "eating" a smaller companion galaxy next to it. It's about 23 million light-years away from us.</p>
+        </div>
+      </div>
+
+      <div class="famous-item">
+        <div class="famous-emoji">👁️</div>
+        <div class="famous-content">
+          <h3>Sombrero Galaxy (M104)</h3>
+          <p>This galaxy looks exactly like a giant Mexican hat floating in space! It has a very bright center and a thick band of dust around its middle that gives it the "brim" of the hat shape.</p>
+        </div>
+      </div>
+
+      <div class="famous-item">
+        <div class="famous-emoji">🔵</div>
+        <div class="famous-content">
+          <h3>Large Magellanic Cloud</h3>
+          <p>This is actually a small galaxy that orbits our Milky Way like a mini-moon! People in the Southern Hemisphere can see it without a telescope. It's our second-closest neighboring galaxy at just 160,000 light-years away.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="section reveal">
+    <div class="quiz-section">
+      <div class="section-label" style="text-align:center; margin-bottom:16px;">🎮 GALAXY QUIZ TIME!</div>
+      <div class="quiz-question" id="quizQuestion">Loading question...</div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="quiz-nav">
+        <span class="quiz-counter" id="quizCounter">Question 1 of 5</span>
+        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">NEXT ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>Made with 💜 by <span>STEMxLearning</span> · Keep exploring the universe! 🚀🌌</p>
+  </footer>
+
+</div>
+
+<script>
+  // === CUSTOM CURSOR ===
+  const cursor = document.getElementById('cursor');
+  const cursorDot = document.getElementById('cursorDot');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    cursorDot.style.left = e.clientX + 'px';
+    cursorDot.style.top = e.clientY + 'px';
+  });
+
+  // === STARFIELD ===
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < 280; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.2,
+        alpha: Math.random(),
+        speed: Math.random() * 0.003 + 0.001,
+        color: ['#ffffff', '#b3d9ff', '#ffe0b3', '#c9b3ff'][Math.floor(Math.random() * 4)]
+      });
+    }
+  }
+
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Deep space gradient
+    const grad = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, canvas.width);
+    grad.addColorStop(0, '#0a0325');
+    grad.addColorStop(1, '#03010a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    stars.forEach(s => {
+      s.alpha += s.speed;
+      if (s.alpha > 1 || s.alpha < 0) s.speed *= -1;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.color;
+      ctx.globalAlpha = s.alpha * 0.9;
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(drawStars);
+  }
+
+  resizeCanvas();
+  initStars();
+  drawStars();
+  window.addEventListener('resize', () => { resizeCanvas(); initStars(); });
+
+  // === SCROLL REVEAL ===
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => observer.observe(r));
+
+  // === QUIZ ===
+  const questions = [
+    { q: "🌀 What shape is the Milky Way galaxy?", options: ["Elliptical", "Irregular", "Spiral", "Lenticular"], answer: 2 },
+    { q: "⭐ How many galaxies are in the universe?", options: ["1 million", "2 trillion", "100 billion", "500 million"], answer: 1 },
+    { q: "🥚 Which type of galaxy is shaped like a giant egg?", options: ["Spiral", "Irregular", "Lenticular", "Elliptical"], answer: 3 },
+    { q: "🌌 Which galaxy is our nearest large neighbor?", options: ["Sombrero", "Whirlpool", "Andromeda", "Triangulum"], answer: 2 },
+    { q: "🕳️ What mysterious object sits at the center of the Milky Way?", options: ["A giant star", "A black hole", "A nebula", "A planet"], answer: 1 },
+  ];
+
+  let current = 0;
+  let answered = false;
+  let score = 0;
+
+  function loadQuestion() {
+    answered = false;
+    const q = questions[current];
+    document.getElementById('quizQuestion').textContent = q.q;
+    document.getElementById('quizFeedback').textContent = '';
+    document.getElementById('quizCounter').textContent = `Question ${current + 1} of ${questions.length}`;
+    document.getElementById('nextBtn').classList.remove('visible');
+
+    const opts = document.getElementById('quizOptions');
+    opts.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-btn';
+      btn.textContent = opt;
+      btn.onclick = () => checkAnswer(i, btn);
+      opts.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(i, btn) {
+    if (answered) return;
+    answered = true;
+    const correct = questions[current].answer;
+    const allBtns = document.querySelectorAll('.quiz-btn');
+    allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+    if (i === correct) {
+      btn.classList.add('correct');
+      score++;
+      document.getElementById('quizFeedback').innerHTML = '🎉 Correct! You\'re a Galaxy Expert!';
+      document.getElementById('quizFeedback').style.color = '#00ff88';
+    } else {
+      btn.classList.add('wrong');
+      allBtns[correct].classList.add('correct');
+      document.getElementById('quizFeedback').innerHTML = `❌ Not quite! The answer was: ${questions[current].options[correct]}`;
+      document.getElementById('quizFeedback').style.color = '#ff2d9b';
+    }
+
+    if (current < questions.length - 1) {
+      document.getElementById('nextBtn').classList.add('visible');
+    } else {
+      setTimeout(() => {
+        document.getElementById('quizFeedback').innerHTML = `🏆 Quiz Complete! You scored <strong style="color:var(--nebula-yellow)">${score}/${questions.length}</strong>! ${score >= 4 ? '🚀 Amazing!' : score >= 2 ? '🌟 Good job!' : '💪 Keep learning!'}`;
+      }, 400);
+    }
+  }
+
+  function nextQuestion() {
+    current++;
+    loadQuestion();
+  }
+
+  loadQuestion();
+</script>
+</body>
+</html>
